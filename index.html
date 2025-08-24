@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BillEye - An Eye on Every Billboard</title>
+    
+    <!-- Meta tags for SEO and social sharing -->
+    <meta name="description" content="BillEye - Advanced billboard compliance monitoring system for Odisha">
+    <meta name="keywords" content="billboard, compliance, monitoring, Odisha, reporting">
+    <meta name="author" content="BillEye Team">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁️</text></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Leaflet for interactive maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Vision API calls are now handled by the secure backend -->
+    <!-- Google Maps API -->
+    <!-- TODO: It is recommended to restrict your API key in the Google Cloud Console. -->
+    <!-- IMPORTANT: Replace YOUR_API_KEY_HERE with your actual Google Maps API key for the map to work. -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDseyLsg1A_3DwQhjBVfiPYjNn8-8mGwx0&libraries=places"></script>
+    
+    <!-- Firebase Initialization - REMOVED -->
+
+    <!-- Maps Client -->
+    <script src="mapsClient.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+    <!-- Fixed Header with Hamburger and Brand - ALWAYS VISIBLE -->
+    <header class="mobile-header">
+        <button id="hamburgerBtn" class="hamburger-toggle">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+        
+        <div class="brand-section">
+            <h1 class="brand-title">BillEye</h1>
+            <p class="brand-subtitle" data-translate="tagline">An Eye on Every Billboard</p>
+        </div>
+    </header>
+
+    <!-- Hamburger Dropdown Menu -->
+    <div id="hamburgerDropdown" class="hamburger-dropdown hidden">
+        <div class="dropdown-content">
+            <!-- Navigation Items -->
+            <button class="dropdown-item" data-section="dashboard">
+                <span class="dropdown-icon">📊</span>
+                <span data-translate="dashboard">Dashboard</span>
+            </button>
+            
+            <button class="dropdown-item" data-section="upload">
+                <span class="dropdown-icon">📸</span>
+                <span data-translate="upload">Upload & Detect</span>
+            </button>
+            
+            <button class="dropdown-item" data-section="flagging">
+                <span class="dropdown-icon">🚩</span>
+                <span data-translate="flagging">Flag Billboards</span>
+            </button>
+            
+            <button class="dropdown-item" data-section="nearby">
+                <span class="dropdown-icon">📍</span>
+                <span data-translate="nearby">Nearby Billboards</span>
+            </button>
+            
+            <button class="dropdown-item" data-section="reports">
+                <span class="dropdown-icon">📋</span>
+                <span data-translate="reports">My Reports</span>
+            </button>
+            
+            <button class="dropdown-item" data-section="map">
+                <span class="dropdown-icon">🗺️</span>
+                <span data-translate="map">Map View</span>
+            </button>
+            
+            <button class="dropdown-item" data-section="guidelines">
+                <span class="dropdown-icon">⚠️</span>
+                <span data-translate="guidelines">Flag Guidelines</span>
+            </button>
+            
+            <button class="dropdown-item" data-section="analytics">
+                <span class="dropdown-icon">📈</span>
+                <span data-translate="analytics">Analytics</span>
+            </button>
+            
+            <button class="dropdown-item" data-section="chat">
+                <span class="dropdown-icon">💬</span>
+                <span>Chat</span>
+            </button>
+
+            <div class="dropdown-divider"></div>
+            
+            <!-- Settings Submenu -->
+            <div class="settings-submenu">
+                <button class="dropdown-item settings-header" id="settingsToggle">
+                    <span class="dropdown-icon">⚙️</span>
+                    <span data-translate="settings">Settings</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                
+                <div class="settings-options hidden" id="settingsOptions">
+                    <div class="settings-item">
+                        <label class="settings-label">
+                            <span class="dropdown-icon">🎨</span>
+                            <span data-translate="theme">Theme</span>
+                        </label>
+                        <select id="hamburgerThemeSelect" class="settings-select">
+                            <option value="system">🖥️ System</option>
+                            <option value="light">☀️ Light</option>
+                            <option value="dark">🌙 Dark</option>
+                        </select>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <label class="settings-label">
+                            <span class="dropdown-icon">🌍</span>
+                            <span data-translate="language">Language</span>
+                        </label>
+                        <select id="hamburgerLanguageSelect" class="settings-select">
+                            <option value="en">🇺🇸 English</option>
+                            <option value="hi">🇮🇳 हिंदी</option>
+                            <option value="od">🏛️ ଓଡ଼ିଆ</option>
+                        </select>
+                    </div>
+                    
+                    <button class="dropdown-item" data-action="help">
+                        <span class="dropdown-icon">❓</span>
+                        <span data-translate="how_to_use">How to Use</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation (Desktop) -->
+    <nav class="desktop-sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <div class="sidebar-brand">
+                <h1 class="sidebar-brand-title">BillEye</h1>
+                <p class="sidebar-brand-subtitle" data-translate="tagline">An Eye on Every Billboard</p>
+            </div>
+            
+            <div class="nav-items">
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span data-translate="dashboard">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="upload">
+                    <span class="nav-icon">📷</span>
+                    <span data-translate="upload">Upload & Detect</span>
+                </a>
+                <a href="#" class="nav-item" data-section="nearby">
+                    <span class="nav-icon">📍</span>
+                    <span data-translate="nearby">Nearby Billboards</span>
+                </a>
+                <a href="#" class="nav-item" data-section="flagging">
+                    <span class="nav-icon">🚩</span>
+                    <span data-translate="flagging">Flag Billboards</span>
+                </a>
+                <a href="#" class="nav-item" data-section="reports">
+                    <span class="nav-icon">📋</span>
+                    <span data-translate="reports">My Reports</span>
+                </a>
+                <a href="#" class="nav-item" data-section="map">
+                    <span class="nav-icon">🗺️</span>
+                    <span data-translate="map">Map View</span>
+                </a>
+                <a href="#" class="nav-item" data-section="analytics">
+                    <span class="nav-icon">📈</span>
+                    <span data-translate="analytics">Analytics</span>
+                </a>
+                <a href="#" class="nav-item" data-section="guidelines">
+                    <span class="nav-icon">⚠️</span>
+                    <span data-translate="guidelines">Flag Guidelines</span>
+                </a>
+                <a href="#" class="nav-item" data-section="chat">
+                    <span class="nav-icon">💬</span>
+                    <span>Chat</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="content-header">
+                <h2 class="page-title" data-translate="dashboard">Dashboard Overview</h2>
+                <p class="page-subtitle" data-translate="dashboard_subtitle">Real-time insights into billboard compliance across Odisha</p>
+            </div>
+
+            <!-- Statistics Grid -->
+            <div class="stats-grid">
+                <div class="stat-card clickable-tile hover-lift" data-detail="total-reports">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-number">342</div>
+                    <div class="stat-label" data-translate="total_reports">Total Reports</div>
+                    <div class="stat-change positive">+12% <span data-translate="this_month">this month</span></div>
+                </div>
+                
+                <div class="stat-card clickable-tile hover-lift" data-detail="violations-found">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-number">198</div>
+                    <div class="stat-label" data-translate="violations_found">Violations Found</div>
+                    <div class="stat-change neutral">58% <span data-translate="detection_rate">detection rate</span></div>
+                </div>
+                
+                <div class="stat-card clickable-tile hover-lift" data-detail="pending-reviews">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-number">87</div>
+                    <div class="stat-label" data-translate="pending_reviews">Pending Reviews</div>
+                    <div class="stat-change warning">2.3 <span data-translate="days_avg">days avg</span></div>
+                </div>
+                
+                <div class="stat-card clickable-tile hover-lift" data-detail="your-accuracy">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-number">94%</div>
+                    <div class="stat-label" data-translate="your_accuracy">Your Accuracy</div>
+                    <div class="stat-change positive" data-translate="excellent_rating">Excellent</div>
+                </div>
+            </div>
+
+            <!-- Charts & Activity -->
+            <div class="content-grid">
+                <div class="glass-card clickable-tile hover-lift" data-detail="compliance-trends">
+                    <h3 class="section-title" data-translate="compliance_trends">Compliance Trends</h3>
+                    <!-- The inline style was removed. Please add the following to your style.css file: -->
+                    <!-- .chart-container { position: relative; height: 250px; } -->
+                    <div class="chart-container">
+                        <canvas id="complianceChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="glass-card clickable-tile hover-lift" data-detail="recent-reports">
+                    <h3 class="section-title" data-translate="recent_reports">Recent Reports</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-dot bg-red-500"></div>
+                            <div class="activity-content">
+                                <div class="activity-title" data-translate="high_violation_detected">High severity violation detected</div>
+                                <div class="activity-subtitle">Bhubaneswar, Khandagiri • 2 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-dot bg-green-500"></div>
+                            <div class="activity-content">
+                                <div class="activity-title" data-translate="report_verified">Report verified by authority</div>
+                                <div class="activity-subtitle">Puri, Grand Road • 4 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-dot bg-blue-500"></div>
+                            <div class="activity-content">
+                                <div class="activity-title" data-translate="new_billboard_registered">New billboard registered</div>
+                                <div class="activity-subtitle">Cuttack, Link Road • 6 hours ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section id="upload" class="section">
+            <div class="content-header">
+                <h2 class="page-title" data-translate="upload">Upload & Detect</h2>
+                <p class="page-subtitle" data-translate="upload_subtitle">Upload billboard images for AI-powered compliance analysis</p>
+            </div>
+
+            <div class="upload-container">
+                <!-- Location Detection -->
+                <div class="glass-card">
+                    <h3 class="section-title" data-translate="location_detection">Location Detection</h3>
+                    <div class="location-controls">
+                        <button id="detectLocationBtn" class="btn btn-primary">
+                            <span data-translate="detect_location">Detect My Location</span>
+                        </button>
+                        <button id="manualLocationBtn" class="btn btn-secondary">
+                            <span data-translate="manual_entry">Enter Location Manually</span>
+                        </button>
+                    </div>
+                    <div id="locationResult" class="location-result hidden"></div>
+                    <div id="manualLocationInput" class="manual-location hidden">
+                        <input type="text" class="form-input" id="manualLocationField" placeholder="Enter billboard location..." data-translate-placeholder="enter_location">
+                    </div>
+                </div>
+
+                <!-- Upload Area -->
+                <div class="upload-zone" id="uploadArea">
+                    <div class="upload-icon">📷</div>
+                    <h3 class="upload-title" data-translate="drag_drop_images">Drag & drop your images here</h3>
+                    <p class="upload-subtitle">or <span class="upload-link" data-translate="or_browse">browse files</span></p>
+                    <small class="upload-note" data-translate="file_formats">Supports JPG, PNG, WEBP up to 10MB</small>
+                    <input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+                </div>
+
+                <!-- Camera Capture Section -->
+                <div class="glass-card">
+                    <h3 class="section-title">📸 Camera Capture</h3>
+                    <div class="camera-controls">
+                        <button id="cameraBtn" class="btn btn-primary">
+                            <span>📷 Open Camera</span>
+                        </button>
+                        <button id="captureBtn" class="btn btn-secondary hidden">
+                            <span>📸 Capture Photo</span>
+                        </button>
+                        <button id="retakeBtn" class="btn btn-outline hidden">
+                            <span>🔄 Retake</span>
+                        </button>
+                    </div>
+                    <div id="cameraContainer" class="camera-container hidden">
+                        <video id="cameraVideo" autoplay playsinline></video>
+                        <canvas id="cameraCanvas" class="hidden"></canvas>
+                        <div id="cameraPreview" class="camera-preview hidden">
+                            <img id="capturedImage" alt="Captured photo">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detection Results -->
+                <div id="detectionResults" class="glass-card hidden">
+                    <h3 class="section-title" data-translate="detection_results">Detection Results</h3>
+                    <div id="resultsGrid" class="results-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Other Sections -->
+        <section id="nearby" class="section">
+            <div class="content-header">
+                <h2 class="page-title" data-translate="nearby">Nearby Billboards</h2>
+                <p class="page-subtitle">Discover billboards in your vicinity</p>
+            </div>
+            <div class="glass-card">
+                <p class="placeholder-text">Nearby billboards will be displayed here based on your location.</p>
+            </div>
+        </section>
+
+        <section id="flagging" class="section">
+            <div class="content-header">
+                <h2 class="page-title" data-translate="flagging">Flag Billboards</h2>
+                <p class="page-subtitle">Report violations and compliance issues</p>
+            </div>
+            <div class="glass-card">
+                <p class="placeholder-text">Billboard flagging interface will be displayed here.</p>
+            </div>
+        </section>
+
+        <section id="reports" class="section">
+            <div class="content-header">
+                <h2 class="page-title" data-translate="reports">My Reports</h2>
+                <p class="page-subtitle">Track your submitted reports and their status</p>
+            </div>
+            <div class="glass-card">
+                <p class="placeholder-text">Your submitted reports will be displayed here.</p>
+            </div>
+        </section>
+
+        <section id="map" class="section">
+            <div class="content-header">
+                <h2 class="page-title" data-translate="map">Map View</h2>
+                <p class="page-subtitle">Interactive map with climate and violation data</p>
+            </div>
+
+            <!-- Map Controls -->
+            <div class="map-controls">
+                <button id="normalMapBtn" class="btn btn-primary active">
+                    <span data-translate="normal_map">Normal Map</span>
+                </button>
+                <button id="flagBillboardBtn" class="btn btn-secondary">
+                    <span data-translate="flag_billboard">Flag Billboard</span>
+                </button>
+                <button id="nearbyBillboardBtn" class="btn btn-outline">
+                    <span data-translate="nearby_billboard">Nearby Billboard</span>
+                </button>
+            </div>
+
+            <!-- Map Container -->
+            <div class="glass-card">
+                <div id="mapContainer" class="map-container"></div>
+            </div>
+        </section>
+
+        <section id="analytics" class="section">
+            <div class="content-header">
+                <h2 class="page-title" data-translate="analytics">Analytics</h2>
+                <p class="page-subtitle">Detailed insights and performance metrics</p>
+            </div>
+            <div class="glass-card">
+                <p class="placeholder-text">Detailed analytics and trends will be displayed here.</p>
+            </div>
+        </section>
+
+        <section id="guidelines" class="section">
+            <div class="content-header">
+                <h2 class="page-title" data-translate="guidelines">Flag Guidelines</h2>
+                <p class="page-subtitle">Learn about violation types and reporting standards</p>
+            </div>
+            <div class="glass-card">
+                <p class="placeholder-text">Comprehensive guidelines for flagging violations will be displayed here.</p>
+            </div>
+        </section>
+
+        <!-- Chat Section -->
+        <section id="chat" class="section">
+            <div class="content-header">
+                <h2 class="page-title">Real-time Chat</h2>
+                <p class="page-subtitle">Connect with other users through our secure chat system</p>
+            </div>
+            <div class="glass-card">
+                <div class="chat-integration-container">
+                    <!-- Authentication Screen -->
+                    <div id="chat-auth-screen" class="chat-auth-screen">
+                        <div class="auth-header">
+                            <h3>🔐 Sign in to Chat</h3>
+                            <p>Connect with other BillEye users</p>
+                        </div>
+                        
+                        <div class="auth-tabs">
+                            <button class="auth-tab active" data-tab="signin">Sign In</button>
+                            <button class="auth-tab" data-tab="signup">Sign Up</button>
+                        </div>
+                        
+                        <!-- Sign In Form -->
+                        <form id="signin-form" class="auth-form active">
+                            <input type="email" id="signin-email" class="form-input" placeholder="Email" required>
+                            <input type="password" id="signin-password" class="form-input" placeholder="Password" required>
+                            <button type="submit" class="btn btn-primary">Sign In</button>
+                            <button type="button" id="google-signin-btn" class="btn btn-google">
+                                <span>🔍 Sign in with Google</span>
+                            </button>
+                        </form>
+                        
+                        <!-- Sign Up Form -->
+                        <form id="signup-form" class="auth-form">
+                            <input type="text" id="signup-name" class="form-input" placeholder="Display Name" required>
+                            <input type="email" id="signup-email" class="form-input" placeholder="Email" required>
+                            <input type="password" id="signup-password" class="form-input" placeholder="Password" required>
+                            <button type="submit" class="btn btn-primary">Sign Up</button>
+                        </form>
+                    </div>
+                    
+                    <!-- Main Chat Interface -->
+                    <div id="chat-interface" class="chat-interface hidden">
+                        <div class="chat-header">
+                            <div class="user-info">
+                                <span id="current-user-name">User</span>
+                                <span id="current-user-status" class="user-status">🟢 Online</span>
+                            </div>
+                            <button id="chat-signout-btn" class="btn btn-outline">Sign Out</button>
+                        </div>
+                        
+                        <div class="chat-main">
+                            <div class="chat-sidebar">
+                                <div class="sidebar-tabs">
+                                    <button class="sidebar-tab active" data-tab="users">👥 Users</button>
+                                    <button class="sidebar-tab" data-tab="friends">🤝 Friends</button>
+                                    <button class="sidebar-tab" data-tab="requests">📨 Requests</button>
+                                </div>
+                                
+                                <div class="sidebar-content">
+                                    <!-- Users Tab -->
+                                    <div id="users-tab" class="tab-content active">
+                                        <div id="users-list" class="users-list">
+                                            <!-- Users will be populated here -->
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Friends Tab -->
+                                    <div id="friends-tab" class="tab-content">
+                                        <div id="friends-list" class="friends-list">
+                                            <!-- Friends will be populated here -->
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Requests Tab -->
+                                    <div id="requests-tab" class="tab-content">
+                                        <div id="requests-list" class="requests-list">
+                                            <!-- Friend requests will be populated here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="chat-area">
+                                <div id="chat-messages" class="chat-messages">
+                                    <div class="chat-placeholder">
+                                        <div class="placeholder-icon">💬</div>
+                                        <h4>Select a friend to start chatting</h4>
+                                        <p>Choose someone from your friends list to begin a conversation</p>
+                                    </div>
+                                </div>
+                                
+                                <div id="chat-input-container" class="chat-input-container hidden">
+                                    <div class="typing-indicator hidden" id="typing-indicator">
+                                        <span>Someone is typing...</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <input type="text" id="chat-input" class="form-input" placeholder="Type your message..." disabled>
+                                        <button id="send-message-btn" class="btn btn-primary" disabled>Send</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Screen -->
+                    <div id="chat-loading" class="chat-loading hidden">
+                        <div class="loading-spinner"></div>
+                        <p>Connecting to chat service...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="detailModalTitle" class="modal-title">Details</h2>
+                <button class="modal-close" id="modalCloseBtn" aria-label="Close modal">×</button>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Socket.IO Client - REMOVED -->
+    
+    <script src="app.js"></script>
+</body>
+</html>
